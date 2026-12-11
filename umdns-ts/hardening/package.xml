@@ -1,0 +1,51 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>umdns cache hardening audits</description>
+    <!-- @page umdns-hardening Hardening Tests
+          @objective Guard the two anti-exhaustion invariants of the umdns
+          cache: a hostile TTL is clamped to CACHE_TTL_MAX, and the record
+          count is bounded by cache_entries_max. Each audit runs against the
+          hardened umdns (must hold) and a control build with the guard
+          removed (must violate — proves detection power).
+          @par Test Parameters:
+          | Parameter | Values            | Description                    |
+          |===========|===================|================================|
+          | inv       | ttl / bound       | Which invariant to audit       |
+          | build     | hardened / control| Real umdns vs guard-removed    |
+          @par Expected Results:
+          - build=hardened: invariant holds, iteration PASSES.
+          - build=control:  invariant violated, iteration FAILS (expected).
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>Prepare hardening group. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>Finalize hardening group. @md</objective>
+            </script>
+        </epilogue>
+        <!-- @page umdns-hardening-invariant Cache invariant audit
+              @objective Assert a cache anti-exhaustion invariant, A/B. -->
+        <run name="invariant">
+            <script name="invariant">
+                <objective>
+                    Inject a hostile TTL and a 6000-record flood; assert the
+                    stored TTL is clamped and the record count is bounded.
+                    @md
+                </objective>
+            </script>
+            <arg name="inv">
+                <value>ttl</value>
+                <value>bound</value>
+            </arg>
+            <arg name="build">
+                <value>hardened</value>
+                <value>control</value>
+            </arg>
+        </run>
+    </session>
+</package>

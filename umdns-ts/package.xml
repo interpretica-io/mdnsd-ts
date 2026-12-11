@@ -1,0 +1,41 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>umdns Test Suite</description>
+    <!-- @page umdns-ts umdns Test Suite
+          @objective Security regression suite for the OpenWrt umdns
+          (mdnsd) mDNS/DNS-SD responder. Static review and ~5.1M sanitiser
+          fuzz iterations found no memory-safety defect in the current
+          upstream, so the suite guards the hardening that keeps it that way.
+          Each audit carries a known-bad control so a regression is caught.
+          @par Test Groups:
+          - @ref umdns-fuzz      - libFuzzer+ASan corpus replay, no crash
+          - @ref umdns-hardening - cache TTL clamp and size bound, A/B control
+          - @ref umdns-lifecycle  - socket fd reuse and hostname conflict, A/B control
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>
+                    Resolve the Test Agent and confirm the sanitiser-instrumented
+                    umdns checker and fuzzer binaries are present.
+                    @md
+                </objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>Finalize test execution. @md</objective>
+            </script>
+        </epilogue>
+        <run>
+            <package name="fuzz" />
+        </run>
+        <run>
+            <package name="hardening" />
+        </run>
+        <run>
+            <package name="lifecycle" />
+        </run>
+    </session>
+</package>

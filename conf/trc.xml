@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<trc_db unknown_exp_status="passed_ok">
+  <test name="umdns-ts" type="package">
+    <objective>umdns Test Suite</objective>
+    <notes />
+    <iter result="PASSED">
+      <notes />
+      <test name="prologue" type="script">
+        <objective>Test suite prologue</objective>
+        <notes /><iter result="PASSED"><notes /></iter>
+      </test>
+
+      <test name="fuzz" type="package">
+        <objective>Fuzz corpus replay</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>Fuzz group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="replay" type="script">
+            <objective>Replay a fuzz corpus under ASan</objective>
+            <notes />
+            <iter result="PASSED"><arg name="harness">std</arg><notes /></iter>
+            <iter result="PASSED"><arg name="harness">dump</arg><notes /></iter>
+            <iter result="PASSED"><arg name="harness">gc</arg><notes /></iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>Fuzz group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="hardening" type="package">
+        <objective>Cache hardening audits</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>Hardening group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="invariant" type="script">
+            <objective>Assert a cache anti-exhaustion invariant (A/B)</objective>
+            <notes />
+            <iter result="PASSED"><arg name="inv">ttl</arg><arg name="build">hardened</arg><notes /></iter>
+            <iter result="FAILED"><arg name="inv">ttl</arg><arg name="build">control</arg>
+              <notes />
+              <results><result value="FAILED">
+                <verdict>cache TTL clamp invariant violated</verdict>
+              </result></results>
+            </iter>
+            <iter result="PASSED"><arg name="inv">bound</arg><arg name="build">hardened</arg><notes /></iter>
+            <iter result="FAILED"><arg name="inv">bound</arg><arg name="build">control</arg>
+              <notes />
+              <results><result value="FAILED">
+                <verdict>cache size bound invariant violated</verdict>
+              </result></results>
+            </iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>Hardening group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="lifecycle" type="package">
+        <objective>Interface/announce lifecycle audits</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>Lifecycle group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="lifecycle" type="script">
+            <objective>Assert a lifecycle invariant on the live daemon (A/B)</objective>
+            <notes />
+            <iter result="PASSED"><arg name="scenario">sock_reload</arg><arg name="build">fixed</arg><notes /></iter>
+            <iter result="FAILED"><arg name="scenario">sock_reload</arg><arg name="build">control</arg>
+              <notes />
+              <results><result value="FAILED">
+                <verdict>IPv4 mDNS socket lost after transient port conflict</verdict>
+              </result></results>
+            </iter>
+            <iter result="PASSED"><arg name="scenario">name_conflict</arg><arg name="build">fixed</arg><notes /></iter>
+            <iter result="FAILED"><arg name="scenario">name_conflict</arg><arg name="build">control</arg>
+              <notes />
+              <results><result value="FAILED">
+                <verdict>umdns abandoned its hostname after a forged conflict</verdict>
+              </result></results>
+            </iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>Lifecycle group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="epilogue" type="script">
+        <objective>Test suite epilogue</objective>
+        <notes /><iter result="PASSED"><notes /></iter>
+      </test>
+    </iter>
+  </test>
+</trc_db>

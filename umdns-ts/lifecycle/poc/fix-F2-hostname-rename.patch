@@ -1,0 +1,59 @@
+--- a/announce.c	2026-12-10 19:19:07.932533266 +0000
++++ b/announce.c	2026-12-11 09:53:21.267806549 +0000
+@@ -58,7 +58,9 @@
+ 
+ 		case STATE_PROBE_END:
+ 			if (cache_host_is_known(mdns_hostname_local)) {
+-				fprintf(stderr, "the host %s already exists. stopping announce service\n", mdns_hostname_local);
++				mdns_hostname_rename();
++				iface->announce_state = STATE_PROBE1;
++				uloop_timeout_set(timeout, 100);
+ 				return;
+ 			}
+ 			iface->announce_state++;
+--- a/util.c	2026-12-10 19:19:07.947533297 +0000
++++ b/util.c	2026-12-11 10:05:36.971274087 +0000
+@@ -75,6 +75,33 @@
+ 	snprintf(mdns_hostname_local, sizeof(mdns_hostname_local), "%s.local", utsname.nodename);
+ }
+ 
++void mdns_hostname_rename(void)
++{
++	char base[HOSTNAME_LEN];
++	unsigned long n = 1;
++	char *dash;
++
++	snprintf(base, sizeof(base), "%s", umdns_host_label);
++
++	dash = strrchr(base, '-');
++	if (dash != NULL) {
++		char *s = dash + 1;
++		char *p = s;
++
++		while (*p >= '0' && *p <= '9')
++			p++;
++
++		if (p != s && *p == '\0' && p - s <= 9) {
++			n = strtoul(s, NULL, 10);
++			*dash = '\0';
++		}
++	}
++
++	snprintf(umdns_host_label, sizeof(umdns_host_label), "%.*s-%lu",
++		 (int)(sizeof(umdns_host_label) - 32), base, n + 1);
++	snprintf(mdns_hostname_local, sizeof(mdns_hostname_local), "%s.local", umdns_host_label);
++}
++
+ time_t monotonic_time(void)
+ {
+ 	struct timespec ts;
+--- a/util.h	2026-12-10 19:19:07.947533297 +0000
++++ b/util.h	2026-12-11 09:50:36.400476652 +0000
+@@ -39,6 +39,7 @@
+ extern char mdns_hostname_local[HOSTNAME_LEN + 6];
+ 
+ extern void get_hostname(void);
++extern void mdns_hostname_rename(void);
+ extern uint32_t rand_time_delta(uint32_t t);
+ extern time_t monotonic_time(void);
+ 

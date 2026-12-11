@@ -1,0 +1,10 @@
+--- a/interface.c	2026-12-10 19:19:07.934533270 +0000
++++ b/interface.c	2026-12-11 01:37:57.246710344 +0000
+@@ -557,6 +557,7 @@
+ 		goto retry;
+ 	}
+ 	close(ufd[type].fd);
++	ufd[type].fd = -1;	/* F1: do not leave a stale fd in the slot */
+ 	return -1;
+ }
+ 

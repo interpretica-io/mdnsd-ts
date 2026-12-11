@@ -1,0 +1,44 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>umdns sanitiser fuzz corpus replay</description>
+    <!-- @page umdns-fuzz Fuzz Replay Tests
+          @objective Replay each ASan/UBSan libFuzzer corpus for umdns and
+          require a clean exit. The corpus carries the regression inputs from
+          past crashes, so a reintroduced memory-safety defect is caught.
+          @par Test Parameters:
+          | Parameter | Values          | Description                       |
+          |===========|=================|===================================|
+          | harness   | std / dump / gc | Which fuzz surface to replay      |
+          @par Expected Results:
+          - every harness replays its corpus with no sanitiser report (PASS).
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>Prepare fuzz group. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>Finalize fuzz group. @md</objective>
+            </script>
+        </epilogue>
+        <!-- @page umdns-fuzz-replay Corpus replay
+              @objective Replay one fuzz corpus under ASan and require exit 0. -->
+        <run name="replay">
+            <script name="replay">
+                <objective>
+                    Replay the saved corpus for one umdns fuzz harness under
+                    AddressSanitizer and require a clean exit.
+                    @md
+                </objective>
+            </script>
+            <arg name="harness">
+                <value>std</value>
+                <value>dump</value>
+                <value>gc</value>
+            </arg>
+        </run>
+    </session>
+</package>

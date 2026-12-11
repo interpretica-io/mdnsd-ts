@@ -1,0 +1,53 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>umdns interface/announce lifecycle audits</description>
+    <!-- @page umdns-lifecycle Lifecycle Tests
+          @objective Guard two time/state-dependent defects that packet
+          fuzzing cannot reach, because the fuzz harnesses stub sockets,
+          interfaces, reloads and timers. Each scenario drives the real
+          sanitiser-instrumented umdns daemon in a network namespace and
+          runs against a fixed build (must hold) and the current upstream
+          control build (must violate — proves detection power).
+          @par Test Parameters:
+          | Parameter | Values                     | Description             |
+          |===========|============================|=========================|
+          | scenario  | sock_reload / name_conflict| Which lifecycle defect  |
+          | build     | fixed / control            | Patched vs upstream     |
+          @par Expected Results:
+          - build=fixed:   invariant holds, iteration PASSES.
+          - build=control: invariant violated, iteration FAILS (expected).
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>Prepare lifecycle group. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>Finalize lifecycle group. @md</objective>
+            </script>
+        </epilogue>
+        <!-- @page umdns-lifecycle-lifecycle Interface/announce lifecycle audit
+              @objective Assert a lifecycle invariant on the live daemon, A/B. -->
+        <run name="lifecycle">
+            <script name="lifecycle">
+                <objective>
+                    Drive the live umdns daemon through a port-conflict reload
+                    (F1) or a forged name conflict (F2) and assert it keeps its
+                    IPv4 mDNS socket / keeps announcing its name.
+                    @md
+                </objective>
+            </script>
+            <arg name="scenario">
+                <value>sock_reload</value>
+                <value>name_conflict</value>
+            </arg>
+            <arg name="build">
+                <value>fixed</value>
+                <value>control</value>
+            </arg>
+        </run>
+    </session>
+</package>
